@@ -2,6 +2,7 @@ import Adw from "gi://Adw";
 import Gtk from "gi://Gtk";
 import Gdk from "gi://Gdk";
 import GObject from "gi://GObject";
+import Gio from "gi://Gio";
 
 import {
   ExtensionPreferences,
@@ -349,6 +350,25 @@ export default class MouseTailPreferences extends ExtensionPreferences {
     customizeBtn.connect("clicked", () => openStyleEditor());
     customizeWrap.append(customizeBtn);
     styleGroup.add(customizeWrap);
+
+    const behaviorGroup = new Adw.PreferencesGroup({
+      title: _("Behavior"),
+    });
+    page.add(behaviorGroup);
+
+    const fullscreenRow = new Adw.SwitchRow({
+      title: _("Show over fullscreen windows"),
+      subtitle: _(
+        "Draw the trail over fullscreen apps too. This briefly turns off direct scanout while the pointer moves, which may slightly reduce performance in games and videos.",
+      ),
+    });
+    settings.bind(
+      "show-over-fullscreen",
+      fullscreenRow,
+      "active",
+      Gio.SettingsBindFlags.DEFAULT,
+    );
+    behaviorGroup.add(fullscreenRow);
 
     // ----- Style editor subpage (not a dialog; pushed on the navigation stack) -----
 

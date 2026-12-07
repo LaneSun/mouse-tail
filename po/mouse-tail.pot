@@ -82,6 +82,21 @@ msgstr ""
 msgid "Customize…"
 msgstr ""
 
+#: prefs.js:355
+msgid "Behavior"
+msgstr ""
+
+#: prefs.js:360
+msgid "Show over fullscreen windows"
+msgstr ""
+
+#: prefs.js:361
+msgid ""
+"Draw the trail over fullscreen apps too. This briefly turns off direct "
+"scanout while the pointer moves, which may slightly reduce performance in "
+"games and videos."
+msgstr ""
+
 #: prefs.js:383
 msgid "Light"
 msgstr ""

@@ -19,6 +19,12 @@
       <range min="1" max="20" />
     </key>
 
+    <key name="show-over-fullscreen" type="b">
+      <default>false</default>
+      <summary>Show Over Fullscreen Windows</summary>
+      <description>Draw the trail over fullscreen windows. While the trail is visible this disables direct scanout (unredirection) of the fullscreen window, which costs a little performance.</description>
+    </key>
+
     <!-- The flat keys below are kept only as the one-time migration
          source; once migrated into the style-defaults patch they are no
          longer read. -->
