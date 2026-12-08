@@ -2,6 +2,7 @@ import St from "gi://St";
 import Clutter from "gi://Clutter";
 import GLib from "gi://GLib";
 import Shell from "gi://Shell";
+import GObject from "gi://GObject";
 
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
@@ -15,6 +16,38 @@ import {
 } from "./styleEngine.js";
 
 import { drawTrail, calculatePointColors } from "./trailRender.js";
+
+// Paints the actor with an invert blend instead of normal alpha blending:
+//   out = src * (1 - dst) + dst * (1 - src)
+// With a white trail of (premultiplied) coverage a this gives
+//   out = a * (1 - dst) + (1 - a) * dst,
+// i.e. the background is inverted under the trail and the fade still
+// works. Cairo cannot do this itself, since its surface never sees what
+// lies behind the actor.
+const INVERT_BLEND =
+  "RGB = ADD(SRC_COLOR * (1 - DST_COLOR[RGB]), DST_COLOR * (1 - SRC_COLOR[RGB])) " +
+  "A = ADD(SRC_COLOR, DST_COLOR * (1 - SRC_COLOR[A]))";
+
+const InvertBlendEffect = GObject.registerClass(
+  class MouseTailInvertBlendEffect extends Clutter.OffscreenEffect {
+    // create_pipeline is not overridable from GJS, so patch the blend
+    // mode of the effect's own pipeline right before it paints
+    vfunc_paint_target(node, paintContext) {
+      const pipeline = this.get_pipeline();
+      if (pipeline && pipeline !== this._blendedPipeline && !this._blendFailed) {
+        try {
+          pipeline.set_blend(INVERT_BLEND);
+          this._blendedPipeline = pipeline;
+        } catch (e) {
+          // Fall back to normal blending (a plain white trail)
+          this._blendFailed = true;
+          console.warn(`mouse-tail: invert blend unavailable: ${e.message}`);
+        }
+      }
+      super.vfunc_paint_target(node, paintContext);
+    }
+  },
+);
 
 export default class MouseTrailExtension extends Extension {
   enable() {
@@ -176,8 +209,21 @@ export default class MouseTrailExtension extends Extension {
     this._alpha = effective["alpha"];
     this._colorMode = effective["color-mode"];
     this._parseRainbowConfig(effective);
+    this._updateInvertEffect();
 
     this._drawingLayer?.queue_repaint();
+  }
+
+  _updateInvertEffect() {
+    const layer = this._drawingLayer;
+    if (!layer) return;
+    const want = this._colorMode === "invert";
+    const effect = layer.get_effect("mouse-tail-invert");
+    if (want && !effect) {
+      layer.add_effect_with_name("mouse-tail-invert", new InvertBlendEffect());
+    } else if (!want && effect) {
+      layer.remove_effect(effect);
+    }
   }
 
   _tick() {

@@ -39,9 +39,10 @@
     <key name="color-mode" type="s">
       <default>"solid"</default>
       <summary>Color Mode</summary>
-      <description>Color mode for the mouse trail: "solid" for single color with fade, "rainbow-fixed" for fixed-length rainbow gradient, "rainbow-ratio" for ratio-based rainbow gradient, or "rainbow-time" for time-based cycling rainbow</description>
+      <description>Color mode for the mouse trail: "solid" for single color with fade, "invert" for inverting the background under the trail, "rainbow-fixed" for fixed-length rainbow gradient, "rainbow-ratio" for ratio-based rainbow gradient, or "rainbow-time" for time-based cycling rainbow</description>
       <choices>
         <choice value="solid" />
+        <choice value="invert" />
         <choice value="rainbow-fixed" />
         <choice value="rainbow-ratio" />
         <choice value="rainbow-time" />

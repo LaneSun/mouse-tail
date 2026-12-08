@@ -3,6 +3,7 @@ import Gtk from "gi://Gtk";
 import Gdk from "gi://Gdk";
 import GObject from "gi://GObject";
 import Gio from "gi://Gio";
+import Cairo from "gi://cairo";
 
 import {
   ExtensionPreferences,
@@ -135,7 +136,7 @@ const StylePreview = GObject.registerClass(
 
       const mode = eff["color-mode"];
       let parsed = null;
-      if (mode !== "solid") {
+      if (mode.startsWith("rainbow-")) {
         parsed = parseRainbowStops(
           mode,
           eff[`rainbow-${mode.replace("rainbow-", "")}-config`],
@@ -173,6 +174,9 @@ const StylePreview = GObject.registerClass(
         pointColors = calculatePointColors(pts, mode, parsed);
       }
 
+      // The preview background is part of the same surface, so cairo's
+      // DIFFERENCE operator reproduces the shell's invert blending
+      if (mode === "invert") cr.setOperator(Cairo.Operator.DIFFERENCE);
       drawTrailPreview(cr, pts, {
         size,
         fadeLength: eff["fade-duration"],
@@ -208,6 +212,7 @@ export default class MouseTailPreferences extends ExtensionPreferences {
     // fillPreferencesWindow
     const COLOR_MODE_LABELS = {
       solid: _("Solid"),
+      invert: _("Invert background"),
       "rainbow-fixed": _("Fixed-length rainbow"),
       "rainbow-ratio": _("Ratio rainbow"),
       "rainbow-time": _("Time-based rainbow"),
@@ -551,6 +556,7 @@ export default class MouseTailPreferences extends ExtensionPreferences {
       {
         const KEYS = [
           "solid",
+          "invert",
           "rainbow-fixed",
           "rainbow-ratio",
           "rainbow-time",
@@ -647,9 +653,9 @@ export default class MouseTailPreferences extends ExtensionPreferences {
 
         const targetKey = () => {
           const m = displayValue("color-mode");
-          return m === "solid"
-            ? null
-            : `rainbow-${m.replace("rainbow-", "")}-config`;
+          return m.startsWith("rainbow-")
+            ? `rainbow-${m.replace("rainbow-", "")}-config`
+            : null;
         };
 
         revertBtn.connect("clicked", () => {

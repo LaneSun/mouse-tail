@@ -42,6 +42,10 @@ msgstr ""
 msgid "Solid"
 msgstr "纯色"
 
+#: prefs.js:215
+msgid "Invert background"
+msgstr "反转背景"
+
 #: prefs.js:211
 msgid "Fixed-length rainbow"
 msgstr "定长彩虹"

@@ -41,6 +41,10 @@ msgstr ""
 msgid "Solid"
 msgstr ""
 
+#: prefs.js:215
+msgid "Invert background"
+msgstr ""
+
 #: prefs.js:211
 msgid "Fixed-length rainbow"
 msgstr ""
