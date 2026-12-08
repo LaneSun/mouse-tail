@@ -2,6 +2,7 @@ import Adw from "gi://Adw";
 import Gtk from "gi://Gtk";
 import Gdk from "gi://Gdk";
 import GObject from "gi://GObject";
+import Gio from "gi://Gio";
 
 import {
   ExtensionPreferences,
@@ -238,7 +239,7 @@ export default class MouseTailPreferences extends ExtensionPreferences {
     // ----- Main page: style picker -----
 
     const page = new Adw.PreferencesPage({
-      title: _("Style"),
+      title: _("General"),
       icon_name: "preferences-system-symbolic",
     });
     window.add(page);
@@ -330,12 +331,8 @@ export default class MouseTailPreferences extends ExtensionPreferences {
       settings.connect(`changed::${key}`, rebuildCards);
     }
 
-    // Customize button: fills the leftover space below the cards and sits
-    // centered in it; margin_top keeps a fixed gap from the card grid even
-    // when space runs out (scrolled state)
-    styleGroup.vexpand = true;
+    // Customize button: centered below the cards with a fixed top gap
     const customizeWrap = new Gtk.Box({
-      vexpand: true,
       hexpand: true,
       margin_top: 14,
     });
@@ -349,6 +346,25 @@ export default class MouseTailPreferences extends ExtensionPreferences {
     customizeBtn.connect("clicked", () => openStyleEditor());
     customizeWrap.append(customizeBtn);
     styleGroup.add(customizeWrap);
+
+    const behaviorGroup = new Adw.PreferencesGroup({
+      title: _("Behavior"),
+    });
+    page.add(behaviorGroup);
+
+    const fullscreenRow = new Adw.SwitchRow({
+      title: _("Show Over Fullscreen Windows"),
+      subtitle: _(
+        "Draw the trail over fullscreen apps. Briefly disables direct scanout and VRR while the pointer moves, which may affect games and videos.",
+      ),
+    });
+    settings.bind(
+      "show-over-fullscreen",
+      fullscreenRow,
+      "active",
+      Gio.SettingsBindFlags.DEFAULT,
+    );
+    behaviorGroup.add(fullscreenRow);
 
     // ----- Style editor subpage (not a dialog; pushed on the navigation stack) -----
 

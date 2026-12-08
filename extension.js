@@ -80,6 +80,24 @@ export default class MouseTrailExtension extends Extension {
 
     this._recompute();
 
+    // Fullscreen windows are normally scanned out directly (unredirected),
+    // which bypasses the stage, so the trail is invisible over them.
+    // Optionally inhibit that while the trail is drawn.
+    this._unredirectInhibited = false;
+    this._showOverFullscreen = this._settings.get_boolean(
+      "show-over-fullscreen",
+    );
+    this._showOverFullscreenId = this._settings.connect(
+      "changed::show-over-fullscreen",
+      () => {
+        this._showOverFullscreen = this._settings.get_boolean(
+          "show-over-fullscreen",
+        );
+        // Enabling takes effect on the next tick that draws the trail
+        if (!this._showOverFullscreen) this._setUnredirectInhibited(false);
+      },
+    );
+
     // Pointer tracking goes through Meta.CursorTracker (available since
     // GNOME 47 with this exact API). GNOME Shell 51 removed the
     // ui/pointerWatcher.js helper module that used to wrap this.
@@ -185,6 +203,7 @@ export default class MouseTrailExtension extends Extension {
 
     if (pts.length < 3) {
       layer.visible = false;
+      this._setUnredirectInhibited(false);
       return;
     }
 
@@ -219,10 +238,30 @@ export default class MouseTrailExtension extends Extension {
     layer.set_position(ox, oy);
     if (resized) layer.set_size(w, h);
     layer.visible = true;
+    this._setUnredirectInhibited(this._showOverFullscreen);
     if (!resized) layer.queue_repaint();
   }
 
+  // disable_unredirect()/enable_unredirect() are reference counted, so
+  // track our own state to keep the calls balanced
+  _setUnredirectInhibited(inhibit) {
+    const next = Boolean(inhibit);
+    if (next === Boolean(this._unredirectInhibited)) return;
+    const compositor = global.compositor;
+    if (!compositor) return;
+    if (next) compositor.disable_unredirect();
+    else compositor.enable_unredirect();
+    this._unredirectInhibited = next;
+  }
+
   disable() {
+    if (this._showOverFullscreenId) {
+      this._settings?.disconnect(this._showOverFullscreenId);
+      this._showOverFullscreenId = null;
+    }
+    this._setUnredirectInhibited(false);
+    this._showOverFullscreen = false;
+
     if (this._colorSchemeId) {
       this._stSettings.disconnect(this._colorSchemeId);
       this._colorSchemeId = null;

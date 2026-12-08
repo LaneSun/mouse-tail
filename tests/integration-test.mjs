@@ -33,6 +33,7 @@ const s = new Gio.Settings({
 
 // 1) 出厂状态与迁移（v0 扁平键）
 check("factory state is empty patches", s.get_string("style-defaults") === "{}" && s.get_string("style-dark-overrides") === "{}");
+check("show-over-fullscreen defaults to false", s.get_boolean("show-over-fullscreen") === false);
 s.set_int("line-width", 12);
 s.set_value("color", new GLib.Variant("ad", [0.2, 0.4, 0.6]));
 check("migration runs", ensureStyleMigrated(s) === true);
