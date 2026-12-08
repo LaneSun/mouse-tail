@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: mouse-tail 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-15 09:58+0800\n"
+"POT-Creation-Date: 2026-12-08 14:03+0800\n"
 "PO-Revision-Date: 2026-09-08 10:47+0800\n"
 "Last-Translator: Lane Sun <lanesun@anlbrain.com>\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: prefs.js:39
+#: prefs.js:40
 msgid ""
 "Format per line: #RRGGBB distance(px). The last color does not need a "
 "distance.\n"
@@ -21,7 +21,7 @@ msgstr ""
 "每行格式：#RRGGBB 距离(px)。最后一个颜色不需要距离。\n"
 "示例：红色 50px，然后绿色 50px，之后一直是蓝色。"
 
-#: prefs.js:43
+#: prefs.js:44
 msgid ""
 "Format per line: #RRGGBB ratio(positive number). Values are normalized "
 "automatically.\n"
@@ -30,7 +30,7 @@ msgstr ""
 "每行格式：#RRGGBB 比例(正数)。数值会自动归一化。\n"
 "示例：比例 1、1、1 将轨迹均分为三段。"
 
-#: prefs.js:47
+#: prefs.js:48
 msgid ""
 "Format per line: #RRGGBB time(ms). All colors must have a time.\n"
 "Example: red for 500ms, then green for 500ms, then blue for 500ms."
@@ -38,161 +38,164 @@ msgstr ""
 "每行格式：#RRGGBB 时间(ms)。每个颜色都必须有时间。\n"
 "示例：红色 500ms，然后绿色 500ms，然后蓝色 500ms。"
 
-#: prefs.js:209
+#: prefs.js:210
 msgid "Solid"
 msgstr "纯色"
 
-#: prefs.js:210
+#: prefs.js:211
 msgid "Fixed-length rainbow"
 msgstr "定长彩虹"
 
-#: prefs.js:211
+#: prefs.js:212
 msgid "Ratio rainbow"
 msgstr "比例彩虹"
 
-#: prefs.js:212
+#: prefs.js:213
 msgid "Time-based rainbow"
 msgstr "时间彩虹"
 
-#: prefs.js:241 prefs.js:247
+#: prefs.js:242
+msgid "General"
+msgstr "常规"
+
+#: prefs.js:248
 msgid "Style"
 msgstr "样式"
 
-#: prefs.js:249
+#: prefs.js:250
 msgid ""
 "Pick a style. Each preview shows the trail on light and dark backgrounds."
 msgstr ""
 "选择一个样式。每个预览上半为白色背景、下半为黑色背景，分别展示浅色与暗色下的"
 "效果。"
 
-#: prefs.js:264
+#: prefs.js:265
 msgid "Basic"
 msgstr "基础"
 
-#: prefs.js:265
+#: prefs.js:266
 msgid "Spark"
 msgstr "火花"
 
-#: prefs.js:266
+#: prefs.js:267
 msgid "Aurora"
 msgstr "极光"
 
-#: prefs.js:312
+#: prefs.js:313
 msgid "Custom"
 msgstr "自定义"
 
-#: prefs.js:343
+#: prefs.js:340
 msgid "Customize…"
 msgstr "自定义…"
 
-#: prefs.js:355
+#: prefs.js:351
 msgid "Behavior"
 msgstr "行为"
 
-#: prefs.js:360
-msgid "Show over fullscreen windows"
+#: prefs.js:356
+msgid "Show Over Fullscreen Windows"
 msgstr "在全屏窗口上显示"
 
-#: prefs.js:361
+#: prefs.js:358
 msgid ""
-"Draw the trail over fullscreen apps too. This briefly turns off direct "
-"scanout while the pointer moves, which may slightly reduce performance in "
-"games and videos."
-msgstr "在全屏应用上也绘制轨迹。鼠标移动时会暂时关闭直接扫描输出（direct scanout），可能会略微降低游戏和视频的性能。"
+"Draw the trail over fullscreen apps. Briefly disables direct scanout and VRR "
+"while the pointer moves, which may affect games and videos."
+msgstr "在全屏应用上也绘制轨迹。鼠标移动时会暂时关闭直接扫描输出和 VRR，可能略微影响游戏和视频表现。"
 
-#: prefs.js:383
+#: prefs.js:399
 msgid "Light"
 msgstr "浅色"
 
-#: prefs.js:391 prefs.js:404
+#: prefs.js:407 prefs.js:420
 msgid "Dark"
 msgstr "暗色"
 
-#: prefs.js:403
+#: prefs.js:419
 msgid "Default"
 msgstr "默认"
 
-#: prefs.js:450 prefs.js:629
+#: prefs.js:466 prefs.js:645
 msgid "Stop overriding in dark state"
 msgstr "取消暗色状态下的覆盖"
 
-#: prefs.js:499
+#: prefs.js:515
 msgid "Fade Duration"
 msgstr "淡出时长"
 
-#: prefs.js:500
+#: prefs.js:516
 msgid "How long the trail takes to fade out (milliseconds)"
 msgstr "轨迹淡出所需的时长（毫秒）"
 
-#: prefs.js:523
+#: prefs.js:539
 msgid "Line Width"
 msgstr "线条宽度"
 
-#: prefs.js:524
+#: prefs.js:540
 msgid "Thickness of the mouse trail line"
 msgstr "轨迹线条的粗细"
 
-#: prefs.js:548
+#: prefs.js:564
 msgid "Color Mode"
 msgstr "颜色模式"
 
-#: prefs.js:549
+#: prefs.js:565
 msgid "Choose a color mode for the mouse trail"
 msgstr "选择轨迹的颜色模式"
 
-#: prefs.js:566
+#: prefs.js:582
 msgid "Trail Color"
 msgstr "轨迹颜色"
 
-#: prefs.js:567
+#: prefs.js:583
 msgid "Color of the mouse trail"
 msgstr "轨迹的颜色"
 
-#: prefs.js:603
+#: prefs.js:619
 msgid "Trail Transparency"
 msgstr "轨迹透明度"
 
-#: prefs.js:604
+#: prefs.js:620
 msgid "Opacity level of the mouse trail"
 msgstr "轨迹的不透明程度"
 
-#: prefs.js:618 prefs.js:743
+#: prefs.js:634 prefs.js:759
 msgid "Rainbow Configuration"
 msgstr "彩虹配置"
 
-#: prefs.js:619
+#: prefs.js:635
 msgid "Color stops used by rainbow color modes"
 msgstr "彩虹颜色模式所使用的颜色节点"
 
-#: prefs.js:622
+#: prefs.js:638
 msgid "Edit…"
 msgstr "编辑…"
 
-#: prefs.js:674
+#: prefs.js:690
 msgid "Requires a rainbow color mode"
 msgstr "需要彩虹颜色模式"
 
-#: prefs.js:695 prefs.js:703
+#: prefs.js:711 prefs.js:719
 msgid "Delete Style"
 msgstr "删除样式"
 
-#: prefs.js:704
+#: prefs.js:720
 msgid "This custom style will be removed."
 msgstr "该自定义样式将被移除。"
 
-#: prefs.js:706
+#: prefs.js:722
 msgid "Cancel"
 msgstr "取消"
 
-#: prefs.js:707
+#: prefs.js:723
 msgid "Delete"
 msgstr "删除"
 
-#: prefs.js:730
+#: prefs.js:746
 msgid "Customize Style"
 msgstr "自定义样式"
 
-#: prefs.js:750
+#: prefs.js:766
 msgid "Save"
 msgstr "保存"
 

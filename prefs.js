@@ -239,7 +239,7 @@ export default class MouseTailPreferences extends ExtensionPreferences {
     // ----- Main page: style picker -----
 
     const page = new Adw.PreferencesPage({
-      title: _("Style"),
+      title: _("General"),
       icon_name: "preferences-system-symbolic",
     });
     window.add(page);
@@ -331,12 +331,8 @@ export default class MouseTailPreferences extends ExtensionPreferences {
       settings.connect(`changed::${key}`, rebuildCards);
     }
 
-    // Customize button: fills the leftover space below the cards and sits
-    // centered in it; margin_top keeps a fixed gap from the card grid even
-    // when space runs out (scrolled state)
-    styleGroup.vexpand = true;
+    // Customize button: centered below the cards with a fixed top gap
     const customizeWrap = new Gtk.Box({
-      vexpand: true,
       hexpand: true,
       margin_top: 14,
     });
@@ -357,9 +353,9 @@ export default class MouseTailPreferences extends ExtensionPreferences {
     page.add(behaviorGroup);
 
     const fullscreenRow = new Adw.SwitchRow({
-      title: _("Show over fullscreen windows"),
+      title: _("Show Over Fullscreen Windows"),
       subtitle: _(
-        "Draw the trail over fullscreen apps too. This briefly turns off direct scanout while the pointer moves, which may slightly reduce performance in games and videos.",
+        "Draw the trail over fullscreen apps. Briefly disables direct scanout and VRR while the pointer moves, which may affect games and videos.",
       ),
     });
     settings.bind(

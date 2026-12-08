@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: mouse-tail 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-15 09:58+0800\n"
+"POT-Creation-Date: 2026-12-08 14:03+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,178 +17,181 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: prefs.js:39
+#: prefs.js:40
 msgid ""
 "Format per line: #RRGGBB distance(px). The last color does not need a "
 "distance.\n"
 "Example: red for 50px, then green for 50px, then blue forever."
 msgstr ""
 
-#: prefs.js:43
+#: prefs.js:44
 msgid ""
 "Format per line: #RRGGBB ratio(positive number). Values are normalized "
 "automatically.\n"
 "Example: ratios 1, 1, 1 split the trail into three equal parts."
 msgstr ""
 
-#: prefs.js:47
+#: prefs.js:48
 msgid ""
 "Format per line: #RRGGBB time(ms). All colors must have a time.\n"
 "Example: red for 500ms, then green for 500ms, then blue for 500ms."
 msgstr ""
 
-#: prefs.js:209
+#: prefs.js:210
 msgid "Solid"
 msgstr ""
 
-#: prefs.js:210
+#: prefs.js:211
 msgid "Fixed-length rainbow"
 msgstr ""
 
-#: prefs.js:211
+#: prefs.js:212
 msgid "Ratio rainbow"
 msgstr ""
 
-#: prefs.js:212
+#: prefs.js:213
 msgid "Time-based rainbow"
 msgstr ""
 
-#: prefs.js:241 prefs.js:247
+#: prefs.js:242
+msgid "General"
+msgstr ""
+
+#: prefs.js:248
 msgid "Style"
 msgstr ""
 
-#: prefs.js:249
+#: prefs.js:250
 msgid ""
 "Pick a style. Each preview shows the trail on light and dark backgrounds."
 msgstr ""
 
-#: prefs.js:264
+#: prefs.js:265
 msgid "Basic"
 msgstr ""
 
-#: prefs.js:265
+#: prefs.js:266
 msgid "Spark"
 msgstr ""
 
-#: prefs.js:266
+#: prefs.js:267
 msgid "Aurora"
 msgstr ""
 
-#: prefs.js:312
+#: prefs.js:313
 msgid "Custom"
 msgstr ""
 
-#: prefs.js:343
+#: prefs.js:340
 msgid "Customize…"
 msgstr ""
 
-#: prefs.js:355
+#: prefs.js:351
 msgid "Behavior"
 msgstr ""
 
-#: prefs.js:360
-msgid "Show over fullscreen windows"
+#: prefs.js:356
+msgid "Show Over Fullscreen Windows"
 msgstr ""
 
-#: prefs.js:361
+#: prefs.js:358
 msgid ""
-"Draw the trail over fullscreen apps too. This briefly turns off direct "
-"scanout while the pointer moves, which may slightly reduce performance in "
-"games and videos."
+"Draw the trail over fullscreen apps. Briefly disables direct scanout and VRR "
+"while the pointer moves, which may affect games and videos."
 msgstr ""
 
-#: prefs.js:383
+#: prefs.js:399
 msgid "Light"
 msgstr ""
 
-#: prefs.js:391 prefs.js:404
+#: prefs.js:407 prefs.js:420
 msgid "Dark"
 msgstr ""
 
-#: prefs.js:403
+#: prefs.js:419
 msgid "Default"
 msgstr ""
 
-#: prefs.js:450 prefs.js:629
+#: prefs.js:466 prefs.js:645
 msgid "Stop overriding in dark state"
 msgstr ""
 
-#: prefs.js:499
+#: prefs.js:515
 msgid "Fade Duration"
 msgstr ""
 
-#: prefs.js:500
+#: prefs.js:516
 msgid "How long the trail takes to fade out (milliseconds)"
 msgstr ""
 
-#: prefs.js:523
+#: prefs.js:539
 msgid "Line Width"
 msgstr ""
 
-#: prefs.js:524
+#: prefs.js:540
 msgid "Thickness of the mouse trail line"
 msgstr ""
 
-#: prefs.js:548
+#: prefs.js:564
 msgid "Color Mode"
 msgstr ""
 
-#: prefs.js:549
+#: prefs.js:565
 msgid "Choose a color mode for the mouse trail"
 msgstr ""
 
-#: prefs.js:566
+#: prefs.js:582
 msgid "Trail Color"
 msgstr ""
 
-#: prefs.js:567
+#: prefs.js:583
 msgid "Color of the mouse trail"
 msgstr ""
 
-#: prefs.js:603
+#: prefs.js:619
 msgid "Trail Transparency"
 msgstr ""
 
-#: prefs.js:604
+#: prefs.js:620
 msgid "Opacity level of the mouse trail"
 msgstr ""
 
-#: prefs.js:618 prefs.js:743
+#: prefs.js:634 prefs.js:759
 msgid "Rainbow Configuration"
 msgstr ""
 
-#: prefs.js:619
+#: prefs.js:635
 msgid "Color stops used by rainbow color modes"
 msgstr ""
 
-#: prefs.js:622
+#: prefs.js:638
 msgid "Edit…"
 msgstr ""
 
-#: prefs.js:674
+#: prefs.js:690
 msgid "Requires a rainbow color mode"
 msgstr ""
 
-#: prefs.js:695 prefs.js:703
+#: prefs.js:711 prefs.js:719
 msgid "Delete Style"
 msgstr ""
 
-#: prefs.js:704
+#: prefs.js:720
 msgid "This custom style will be removed."
 msgstr ""
 
-#: prefs.js:706
+#: prefs.js:722
 msgid "Cancel"
 msgstr ""
 
-#: prefs.js:707
+#: prefs.js:723
 msgid "Delete"
 msgstr ""
 
-#: prefs.js:730
+#: prefs.js:746
 msgid "Customize Style"
 msgstr ""
 
-#: prefs.js:750
+#: prefs.js:766
 msgid "Save"
 msgstr ""

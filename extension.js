@@ -245,10 +245,13 @@ export default class MouseTrailExtension extends Extension {
   // disable_unredirect()/enable_unredirect() are reference counted, so
   // track our own state to keep the calls balanced
   _setUnredirectInhibited(inhibit) {
-    if (inhibit === this._unredirectInhibited) return;
-    if (inhibit) global.compositor.disable_unredirect();
-    else global.compositor.enable_unredirect();
-    this._unredirectInhibited = inhibit;
+    const next = Boolean(inhibit);
+    if (next === Boolean(this._unredirectInhibited)) return;
+    const compositor = global.compositor;
+    if (!compositor) return;
+    if (next) compositor.disable_unredirect();
+    else compositor.enable_unredirect();
+    this._unredirectInhibited = next;
   }
 
   disable() {
@@ -257,6 +260,7 @@ export default class MouseTrailExtension extends Extension {
       this._showOverFullscreenId = null;
     }
     this._setUnredirectInhibited(false);
+    this._showOverFullscreen = false;
 
     if (this._colorSchemeId) {
       this._stSettings.disconnect(this._colorSchemeId);
