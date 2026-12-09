@@ -175,8 +175,9 @@ const StylePreview = GObject.registerClass(
       }
 
       // The preview background is part of the same surface, so cairo's
-      // DIFFERENCE operator reproduces the shell's invert blending
-      if (mode === "invert") cr.setOperator(Cairo.Operator.DIFFERENCE);
+      // EXCLUSION operator (src + dst - 2*src*dst) matches the shell's
+      // invert blend algebraically
+      if (mode === "invert") cr.setOperator(Cairo.Operator.EXCLUSION);
       drawTrailPreview(cr, pts, {
         size,
         fadeLength: eff["fade-duration"],
@@ -493,6 +494,11 @@ export default class MouseTailPreferences extends ExtensionPreferences {
           suppress = true;
           opts.setValue(displayValue(key));
           suppress = false;
+          if (opts.isSensitive) {
+            const sens = opts.isSensitive();
+            control.sensitive = sens;
+            control.tooltip_text = sens ? null : (opts.insensitiveTooltip ?? null);
+          }
           revertBtn.visible = mode === "dark";
           revertBtn.sensitive = key in getState().dark;
         };
@@ -602,6 +608,8 @@ export default class MouseTailPreferences extends ExtensionPreferences {
               rgba.alpha = 1;
               control.set_rgba(rgba);
             },
+            isSensitive: () => displayValue("color-mode") === "solid",
+            insensitiveTooltip: _("Requires Solid color mode"),
           },
         );
       }

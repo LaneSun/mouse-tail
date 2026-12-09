@@ -86,6 +86,7 @@ console.log("sanitize:");
   eq(sanitizeSettings({ "__proto__": { polluted: true }, constructor: 1, "line-width": 5 }),
     { "line-width": 5 }, "proto/constructor/extraneous keys dropped");
   eq(({}).polluted, undefined, "no prototype pollution");
+  eq(sanitizeSettings({ "color-mode": "invert" }), { "color-mode": "invert" }, "invert color mode accepted");
   eq(deepEqual([1, [2, 3]], [1, [2, 3]]), true, "deepEqual arrays");
   eq(deepEqual({ a: 1 }, { a: 2 }), false, "deepEqual mismatch");
 }
@@ -169,6 +170,7 @@ console.log("rainbow:");
   eq(t.period, 1000, "time period");
   eq(timeColorAt(t, 0), [1, 0, 0], "time at 0");
   eq(timeColorAt(t, 1500), [0, 0, 1], "wraps by period");
+  eq(parseRainbowStops("invert", "#FF0000 1\n#00FF00 1"), null, "invert ignores rainbow stops");
 }
 
 console.log(failed === 0 ? "\nALL PASS" : `\n${failed} FAILED`);
