@@ -35,7 +35,13 @@ const INT_RANGES = {
 };
 
 const ENUM_VALUES = {
-  "color-mode": ["solid", "rainbow-fixed", "rainbow-ratio", "rainbow-time"],
+  "color-mode": [
+    "solid",
+    "invert",
+    "rainbow-fixed",
+    "rainbow-ratio",
+    "rainbow-time",
+  ],
 };
 
 // -- Built-in presets (defaults/dark are patches relative to factory defaults) --
@@ -268,7 +274,7 @@ export function validateRainbowText(mode, text) {
 // Parses into {stops, period}; malformed lines are skipped (renderer-side
 // tolerance; prefs validates before saving)
 export function parseRainbowStops(mode, text) {
-  if (mode === "solid") return null;
+  if (!mode.startsWith("rainbow-")) return null;
   const lines = text
     .split("\n")
     .map((l) => l.trim())

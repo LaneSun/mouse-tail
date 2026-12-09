@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: mouse-tail 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 14:03+0800\n"
+"POT-Creation-Date: 2026-12-09 13:45+0800\n"
 "PO-Revision-Date: 2026-09-21 14:20+0200\n"
 "Last-Translator: Uwe Senkler\n"
 "Language-Team: German\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.9\n"
 
-#: prefs.js:40
+#: prefs.js:41
 msgid ""
 "Format per line: #RRGGBB distance(px). The last color does not need a "
 "distance.\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Abstand.\n"
 "Beispiel: Rot für 50 px, dann Grün für 50 px, dann dauerhaft Blau."
 
-#: prefs.js:44
+#: prefs.js:45
 msgid ""
 "Format per line: #RRGGBB ratio(positive number). Values are normalized "
 "automatically.\n"
@@ -33,7 +33,7 @@ msgstr ""
 "automatisch normalisiert.\n"
 "Beispiel: Die Verhältnisse 1, 1, 1 teilen die Spur in drei gleiche Teile."
 
-#: prefs.js:48
+#: prefs.js:49
 msgid ""
 "Format per line: #RRGGBB time(ms). All colors must have a time.\n"
 "Example: red for 500ms, then green for 500ms, then blue for 500ms."
@@ -41,163 +41,174 @@ msgstr ""
 "Format pro Zeile: #RRGGBB Zeit (ms). Jede Farbe benötigt eine Zeit.\n"
 "Beispiel: Rot für 500 ms, dann Grün für 500 ms, dann Blau für 500 ms."
 
-#: prefs.js:210
+#: prefs.js:215
 msgid "Solid"
 msgstr "Einfarbig"
 
-#: prefs.js:211
+#: prefs.js:216
+msgid "Invert background"
+msgstr "Hintergrund invertieren"
+
+#: prefs.js:217
 msgid "Fixed-length rainbow"
 msgstr "Regenbogen mit fester Länge"
 
-#: prefs.js:212
+#: prefs.js:218
 msgid "Ratio rainbow"
 msgstr "Regenbogen nach Verhältnis"
 
-#: prefs.js:213
+#: prefs.js:219
 msgid "Time-based rainbow"
 msgstr "Zeitbasierter Regenbogen"
 
-#: prefs.js:242
+#: prefs.js:248
 msgid "General"
 msgstr "Allgemein"
 
-#: prefs.js:248
+#: prefs.js:254
 msgid "Style"
 msgstr "Stil"
 
-#: prefs.js:250
+#: prefs.js:256
 msgid ""
 "Pick a style. Each preview shows the trail on light and dark backgrounds."
 msgstr ""
 "Wählen Sie einen Stil. Jede Vorschau zeigt die Spur vor hellem und dunklem "
 "Hintergrund."
 
-#: prefs.js:265
+#: prefs.js:271
 msgid "Basic"
 msgstr "Standard"
 
-#: prefs.js:266
+#: prefs.js:272
 msgid "Spark"
 msgstr "Funken"
 
-#: prefs.js:267
+#: prefs.js:273
 msgid "Aurora"
 msgstr "Morgenröte"
 
-#: prefs.js:313
+#: prefs.js:319
 msgid "Custom"
 msgstr "Benutzerdefiniert"
 
-#: prefs.js:340
+#: prefs.js:346
 msgid "Customize…"
 msgstr "Anpassen …"
 
-#: prefs.js:351
+#: prefs.js:357
 msgid "Behavior"
 msgstr "Verhalten"
 
-#: prefs.js:356
+#: prefs.js:362
 msgid "Show Over Fullscreen Windows"
 msgstr "Über Vollbildfenstern anzeigen"
 
-#: prefs.js:358
+#: prefs.js:364
 msgid ""
 "Draw the trail over fullscreen apps. Briefly disables direct scanout and VRR "
 "while the pointer moves, which may affect games and videos."
-msgstr "Die Spur auch über Vollbildanwendungen zeichnen. Deaktiviert bei Mausbewegung kurzzeitig Direct Scanout und VRR, was Spiele und Videos beeinflussen kann."
+msgstr ""
+"Die Spur auch über Vollbildanwendungen zeichnen. Deaktiviert bei "
+"Mausbewegung kurzzeitig Direct Scanout und VRR, was Spiele und Videos "
+"beeinflussen kann."
 
-#: prefs.js:399
+#: prefs.js:405
 msgid "Light"
 msgstr "Hell"
 
-#: prefs.js:407 prefs.js:420
+#: prefs.js:413 prefs.js:426
 msgid "Dark"
 msgstr "Dunkel"
 
-#: prefs.js:419
+#: prefs.js:425
 msgid "Default"
 msgstr "Vorgabe"
 
-#: prefs.js:466 prefs.js:645
+#: prefs.js:472 prefs.js:659
 msgid "Stop overriding in dark state"
 msgstr "Im dunklen Stil nicht mehr überschreiben"
 
-#: prefs.js:515
+#: prefs.js:526
 msgid "Fade Duration"
 msgstr "Ausblenddauer"
 
-#: prefs.js:516
+#: prefs.js:527
 msgid "How long the trail takes to fade out (milliseconds)"
 msgstr "Dauer, bis die Spur ausgeblendet ist (Millisekunden)"
 
-#: prefs.js:539
+#: prefs.js:550
 msgid "Line Width"
 msgstr "Linienbreite"
 
-#: prefs.js:540
+#: prefs.js:551
 msgid "Thickness of the mouse trail line"
 msgstr "Dicke der Spurlinie"
 
-#: prefs.js:564
+#: prefs.js:576
 msgid "Color Mode"
 msgstr "Farbmodus"
 
-#: prefs.js:565
+#: prefs.js:577
 msgid "Choose a color mode for the mouse trail"
 msgstr "Farbmodus für die Spur wählen"
 
-#: prefs.js:582
+#: prefs.js:594
 msgid "Trail Color"
 msgstr "Spurfarbe"
 
-#: prefs.js:583
+#: prefs.js:595
 msgid "Color of the mouse trail"
 msgstr "Farbe der Mausspur"
 
-#: prefs.js:619
+#: prefs.js:612
+msgid "Requires Solid color mode"
+msgstr "Setzt den Farbmodus „Einfarbig“ voraus"
+
+#: prefs.js:633
 msgid "Trail Transparency"
 msgstr "Spurtransparenz"
 
-#: prefs.js:620
+#: prefs.js:634
 msgid "Opacity level of the mouse trail"
 msgstr "Deckkraft der Mausspur"
 
-#: prefs.js:634 prefs.js:759
+#: prefs.js:648 prefs.js:773
 msgid "Rainbow Configuration"
 msgstr "Regenbogenkonfiguration"
 
-#: prefs.js:635
+#: prefs.js:649
 msgid "Color stops used by rainbow color modes"
 msgstr "Farbstopps der Regenbogen-Farbmodi"
 
-#: prefs.js:638
+#: prefs.js:652
 msgid "Edit…"
 msgstr "Bearbeiten …"
 
-#: prefs.js:690
+#: prefs.js:704
 msgid "Requires a rainbow color mode"
 msgstr "Setzt einen Regenbogen-Farbmodus voraus"
 
-#: prefs.js:711 prefs.js:719
+#: prefs.js:725 prefs.js:733
 msgid "Delete Style"
 msgstr "Stil löschen"
 
-#: prefs.js:720
+#: prefs.js:734
 msgid "This custom style will be removed."
 msgstr "Der benutzerdefinierte Stil wird entfernt."
 
-#: prefs.js:722
+#: prefs.js:736
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: prefs.js:723
+#: prefs.js:737
 msgid "Delete"
 msgstr "Löschen"
 
-#: prefs.js:746
+#: prefs.js:760
 msgid "Customize Style"
 msgstr "Stil anpassen"
 
-#: prefs.js:766
+#: prefs.js:780
 msgid "Save"
 msgstr "Speichern"

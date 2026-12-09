@@ -3,6 +3,7 @@ import Gtk from "gi://Gtk";
 import Gdk from "gi://Gdk";
 import GObject from "gi://GObject";
 import Gio from "gi://Gio";
+import Cairo from "gi://cairo";
 
 import {
   ExtensionPreferences,
@@ -135,7 +136,7 @@ const StylePreview = GObject.registerClass(
 
       const mode = eff["color-mode"];
       let parsed = null;
-      if (mode !== "solid") {
+      if (mode.startsWith("rainbow-")) {
         parsed = parseRainbowStops(
           mode,
           eff[`rainbow-${mode.replace("rainbow-", "")}-config`],
@@ -173,6 +174,10 @@ const StylePreview = GObject.registerClass(
         pointColors = calculatePointColors(pts, mode, parsed);
       }
 
+      // The preview background is part of the same surface, so cairo's
+      // EXCLUSION operator (src + dst - 2*src*dst) matches the shell's
+      // invert blend algebraically
+      if (mode === "invert") cr.setOperator(Cairo.Operator.EXCLUSION);
       drawTrailPreview(cr, pts, {
         size,
         fadeLength: eff["fade-duration"],
@@ -208,6 +213,7 @@ export default class MouseTailPreferences extends ExtensionPreferences {
     // fillPreferencesWindow
     const COLOR_MODE_LABELS = {
       solid: _("Solid"),
+      invert: _("Invert background"),
       "rainbow-fixed": _("Fixed-length rainbow"),
       "rainbow-ratio": _("Ratio rainbow"),
       "rainbow-time": _("Time-based rainbow"),
@@ -488,6 +494,11 @@ export default class MouseTailPreferences extends ExtensionPreferences {
           suppress = true;
           opts.setValue(displayValue(key));
           suppress = false;
+          if (opts.isSensitive) {
+            const sens = opts.isSensitive();
+            control.sensitive = sens;
+            control.tooltip_text = sens ? null : (opts.insensitiveTooltip ?? null);
+          }
           revertBtn.visible = mode === "dark";
           revertBtn.sensitive = key in getState().dark;
         };
@@ -551,6 +562,7 @@ export default class MouseTailPreferences extends ExtensionPreferences {
       {
         const KEYS = [
           "solid",
+          "invert",
           "rainbow-fixed",
           "rainbow-ratio",
           "rainbow-time",
@@ -596,6 +608,8 @@ export default class MouseTailPreferences extends ExtensionPreferences {
               rgba.alpha = 1;
               control.set_rgba(rgba);
             },
+            isSensitive: () => displayValue("color-mode") === "solid",
+            insensitiveTooltip: _("Requires Solid color mode"),
           },
         );
       }
@@ -647,9 +661,9 @@ export default class MouseTailPreferences extends ExtensionPreferences {
 
         const targetKey = () => {
           const m = displayValue("color-mode");
-          return m === "solid"
-            ? null
-            : `rainbow-${m.replace("rainbow-", "")}-config`;
+          return m.startsWith("rainbow-")
+            ? `rainbow-${m.replace("rainbow-", "")}-config`
+            : null;
         };
 
         revertBtn.connect("clicked", () => {

@@ -5,6 +5,12 @@ import Cairo from "gi://cairo";
 
 import { colorAtStops } from "./styleEngine.js";
 
+// "invert" mode strokes the trail in white: the compositor then blends it
+// so that full coverage shows the inverted background (see extension.js)
+export function trailColor(colorMode, color) {
+  return colorMode === "invert" ? [1, 1, 1] : color;
+}
+
 // Speed factor: faster motion makes the trail more transparent
 // (600*size px/s is the reference speed)
 export function getSpeedFactor(p1, p2, size) {
@@ -96,7 +102,8 @@ export function synthPreviewTrail(w, h0, y0, lineWidth, fadeDuration) {
 // opacity. Preview only; the extension itself still uses drawTrail's
 // original per-pair stroking.
 export function drawTrailPreview(cr, pts, opts) {
-  const { size, fadeLength, colorMode, color, alpha, now } = opts;
+  const { size, fadeLength, colorMode, alpha, now } = opts;
+  const color = trailColor(colorMode, opts.color);
   const pointColors = opts.pointColors;
 
   const gradient = new Cairo.LinearGradient(pts[0][0], 0, pts[12][0], 0);
@@ -105,7 +112,9 @@ export function drawTrailPreview(cr, pts, opts) {
     const age = now - p[2];
     const a = Math.min((2 * age) / fadeLength, 1 - age / fadeLength) * alpha;
     let c = color;
-    if (colorMode === "rainbow-time") {
+    if (colorMode === "invert") {
+      // c stays white
+    } else if (colorMode === "rainbow-time") {
       c = Number.isFinite(p[3]) ? [p[3], p[4], p[5]] : color;
     } else if (colorMode !== "solid") {
       c = pointColors[k];
@@ -145,13 +154,14 @@ export function drawTrailPreview(cr, pts, opts) {
 // pts: [x, y, timestamp, (r,g,b for rainbow-time only)]
 // opts: {size, fadeLength, colorMode, color, alpha, now, pointColors}
 export function drawTrail(cr, pts, opts) {
-  const { size, fadeLength, colorMode, color, alpha, now } = opts;
+  const { size, fadeLength, colorMode, alpha, now } = opts;
+  const color = trailColor(colorMode, opts.color);
   const pointColors = opts.pointColors;
 
   cr.setLineWidth(size);
 
   const getColors = (idx1, idx2) => {
-    if (colorMode === "solid") return [color, color];
+    if (colorMode === "solid" || colorMode === "invert") return [color, color];
     if (colorMode === "rainbow-time") {
       // Right after a mode switch, old points collected before the switch
       // may lack the color components; fall back to the solid color

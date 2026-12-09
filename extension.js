@@ -2,6 +2,7 @@ import St from "gi://St";
 import Clutter from "gi://Clutter";
 import GLib from "gi://GLib";
 import Shell from "gi://Shell";
+import GObject from "gi://GObject";
 
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
@@ -16,6 +17,53 @@ import {
 
 import { drawTrail, calculatePointColors } from "./trailRender.js";
 
+// Paints the actor with an invert blend instead of normal alpha blending:
+//   out = src * (1 - dst) + dst * (1 - src)
+// With a white trail of (premultiplied) coverage a this gives
+//   out = a * (1 - dst) + (1 - a) * dst,
+// i.e. the background is inverted under the trail and the fade still
+// works. Cairo cannot do this itself, since its surface never sees what
+// lies behind the actor.
+const INVERT_BLEND =
+  "RGB = ADD(SRC_COLOR * (1 - DST_COLOR[RGB]), DST_COLOR * (1 - SRC_COLOR[RGB])) " +
+  "A = ADD(SRC_COLOR, DST_COLOR * (1 - SRC_COLOR[A]))";
+
+// Quantize the offscreen effect container in invert mode to 128px steps
+// with shrink hysteresis while keeping the inner St.DrawingArea tightly
+// cropped. Moving a fixed-size actor preserves Clutter.OffscreenEffect's
+// FBO, texture, and pipeline instead of reallocating them on every tick.
+const INVERT_FBO_STEP = 128;
+const INVERT_FBO_SHRINK_HOLD_MS = 600;
+const INVERT_FBO_FAST_SHRINK_MS = 200;
+const INVERT_FBO_FAST_SHRINK_RATIO = 3;
+const INVERT_FBO_IDLE_RESET_MS = 2000;
+
+const InvertBlendEffect = GObject.registerClass(
+  class MouseTailInvertBlendEffect extends Clutter.OffscreenEffect {
+    vfunc_set_actor(actor) {
+      if (!actor) this._blendedPipeline = null;
+      super.vfunc_set_actor(actor);
+    }
+
+    // create_pipeline is not overridable from GJS, so patch the blend
+    // mode of the effect's own pipeline right before it paints
+    vfunc_paint_target(node, paintContext) {
+      const pipeline = this.get_pipeline();
+      if (pipeline && pipeline !== this._blendedPipeline && !this._blendFailed) {
+        try {
+          pipeline.set_blend(INVERT_BLEND);
+          this._blendedPipeline = pipeline;
+        } catch (e) {
+          // Fall back to normal blending (a plain white trail)
+          this._blendFailed = true;
+          console.warn(`mouse-tail: invert blend unavailable: ${e.message}`);
+        }
+      }
+      super.vfunc_paint_target(node, paintContext);
+    }
+  },
+);
+
 export default class MouseTrailExtension extends Extension {
   enable() {
     this._settings = this.getSettings();
@@ -29,12 +77,27 @@ export default class MouseTrailExtension extends Extension {
 
     this._cont = new Clutter.Actor({ reactive: false });
 
-    this._drawingLayer = new St.DrawingArea({ reactive: false, visible: false });
+    // Wrapper carrying InvertBlendEffect in invert mode; clip_to_allocation
+    // fixes its paint volume to its quantized allocation while keeping
+    // _drawingLayer tightly cropped at (0, 0).
+    this._effectBox = new Clutter.Actor({
+      reactive: false,
+      visible: false,
+      clip_to_allocation: true,
+    });
+    this._fboW = 0;
+    this._fboH = 0;
+    this._fboShrinkSince = null;
+    this._lastTrailVisibleAt = 0;
+
+    this._drawingLayer = new St.DrawingArea({ reactive: false });
 
     Shell.util_set_hidden_from_pick(this._cont, true);
+    Shell.util_set_hidden_from_pick(this._effectBox, true);
     Shell.util_set_hidden_from_pick(this._drawingLayer, true);
 
-    this._cont.add_child(this._drawingLayer);
+    this._effectBox.add_child(this._drawingLayer);
+    this._cont.add_child(this._effectBox);
     global.stage.add_child(this._cont);
 
     this._repaintId = this._drawingLayer.connect("repaint", (area) => {
@@ -123,7 +186,10 @@ export default class MouseTrailExtension extends Extension {
   }
 
   _updateMonitorCoverage() {
-    if (this._drawingLayer) this._drawingLayer.visible = false;
+    if (this._effectBox) this._effectBox.visible = false;
+    this._fboW = 0;
+    this._fboH = 0;
+    this._fboShrinkSince = null;
     const monitors = Main.layoutManager.monitors;
     if (monitors.length === 0) {
       this._monitorOffsetX = 0;
@@ -176,13 +242,75 @@ export default class MouseTrailExtension extends Extension {
     this._alpha = effective["alpha"];
     this._colorMode = effective["color-mode"];
     this._parseRainbowConfig(effective);
+    this._updateInvertEffect();
 
     this._drawingLayer?.queue_repaint();
   }
 
+  _updateInvertEffect() {
+    const box = this._effectBox;
+    if (!box) return;
+    const want = this._colorMode === "invert";
+    const effect = box.get_effect("mouse-tail-invert");
+    if (want && !effect) {
+      box.add_effect_with_name("mouse-tail-invert", new InvertBlendEffect());
+      this._fboW = 0;
+      this._fboH = 0;
+      this._fboShrinkSince = null;
+    } else if (!want && effect) {
+      box.remove_effect(effect);
+      this._fboW = 0;
+      this._fboH = 0;
+      this._fboShrinkSince = null;
+      if (this._drawingLayer && box.visible) {
+        box.set_size(this._drawingLayer.width, this._drawingLayer.height);
+      }
+    }
+  }
+
+  _computeInvertBoxSize(w, h, now) {
+    const step = INVERT_FBO_STEP;
+    const qw = Math.max(step, Math.ceil(w / step) * step);
+    const qh = Math.max(step, Math.ceil(h / step) * step);
+    let curW = this._fboW;
+    let curH = this._fboH;
+
+    if (curW === 0 || curH === 0 || qw > curW || qh > curH) {
+      curW = curW === 0 ? qw : Math.max(curW, qw);
+      curH = curH === 0 ? qh : Math.max(curH, qh);
+      this._fboW = curW;
+      this._fboH = curH;
+      this._fboShrinkSince = null;
+      return [curW, curH];
+    }
+
+    if (qw < curW || qh < curH) {
+      if (this._fboShrinkSince === null) {
+        this._fboShrinkSince = now;
+      } else {
+        const elapsed = now - this._fboShrinkSince;
+        const oversize = curW * curH > INVERT_FBO_FAST_SHRINK_RATIO * qw * qh;
+        if (
+          elapsed >= INVERT_FBO_SHRINK_HOLD_MS ||
+          (oversize && elapsed >= INVERT_FBO_FAST_SHRINK_MS)
+        ) {
+          this._fboW = qw;
+          this._fboH = qh;
+          this._fboShrinkSince = null;
+          return [qw, qh];
+        }
+      }
+    } else {
+      this._fboShrinkSince = null;
+    }
+
+    return [curW, curH];
+  }
+
   _tick() {
     const layer = this._drawingLayer;
-    if (!layer) return;
+    const box = this._effectBox;
+    if (!layer || !box) return;
 
     if (this._pointerDirty && this._cursorTracker) {
       this._pointerDirty = false;
@@ -202,8 +330,24 @@ export default class MouseTrailExtension extends Extension {
     ));
 
     if (pts.length < 3) {
-      layer.visible = false;
+      box.visible = false;
       this._setUnredirectInhibited(false);
+      if (
+        this._colorMode === "invert" &&
+        (this._fboW > INVERT_FBO_STEP || this._fboH > INVERT_FBO_STEP) &&
+        this._lastTrailVisibleAt > 0 &&
+        now - this._lastTrailVisibleAt >= INVERT_FBO_IDLE_RESET_MS
+      ) {
+        // Release oversized FBO after being idle so VRAM does not stay pinned
+        this._fboW = 0;
+        this._fboH = 0;
+        this._fboShrinkSince = null;
+        const eff = box.get_effect("mouse-tail-invert");
+        if (eff) {
+          eff.set_enabled(false);
+          eff.set_enabled(true);
+        }
+      }
       return;
     }
 
@@ -234,12 +378,20 @@ export default class MouseTrailExtension extends Extension {
     this._originX = ox;
     this._originY = oy;
 
-    const resized = w !== layer.width || h !== layer.height;
-    layer.set_position(ox, oy);
-    if (resized) layer.set_size(w, h);
-    layer.visible = true;
+    this._lastTrailVisibleAt = now;
+    const [boxW, boxH] =
+      this._colorMode === "invert"
+        ? this._computeInvertBoxSize(w, h, now)
+        : [w, h];
+
+    const boxResized = boxW !== box.width || boxH !== box.height;
+    const layerResized = w !== layer.width || h !== layer.height;
+    box.set_position(ox, oy);
+    if (boxResized) box.set_size(boxW, boxH);
+    if (layerResized) layer.set_size(w, h);
+    box.visible = true;
     this._setUnredirectInhibited(this._showOverFullscreen);
-    if (!resized) layer.queue_repaint();
+    if (!layerResized) layer.queue_repaint();
   }
 
   // disable_unredirect()/enable_unredirect() are reference counted, so
@@ -301,12 +453,20 @@ export default class MouseTrailExtension extends Extension {
     }
 
     if (this._drawingLayer) {
+      const eff = this._effectBox?.get_effect("mouse-tail-invert");
+      if (eff) this._effectBox.remove_effect(eff);
       global.stage.remove_child(this._cont);
       this._drawingLayer.destroy();
+      this._effectBox?.destroy();
       this._cont?.destroy();
       this._drawingLayer = null;
+      this._effectBox = null;
       this._cont = null;
     }
+    this._fboW = 0;
+    this._fboH = 0;
+    this._fboShrinkSince = null;
+    this._lastTrailVisibleAt = 0;
 
     this._points = [];
     this._style = null;
